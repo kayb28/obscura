@@ -65,8 +65,8 @@ fn configured_root_certificates() -> &'static [reqwest::Certificate] {
 /// variable that is set but empty (e.g. `SSL_CERT_FILE=""`, a common shell
 /// accident) is treated as unset, matching the `!is_empty()` filter in
 /// `configured_root_paths` above. The stealth client (wreq) relies on this:
-/// supplying a store to `tls_cert_store` REPLACES the bundled webpki roots, so
-/// an empty value would otherwise build a near-empty store and break all HTTPS.
+/// it builds its composed trust store only when a real value is present, so a
+/// set-but-empty variable must not count as a request for one.
 ///
 /// The only non-test caller is the stealth (wreq) client, so a plain build
 /// without the `stealth` feature sees it as unused.

@@ -7,7 +7,7 @@ repository.workspace = true
 
 [features]
 default = []
-stealth = ["wreq", "wreq-util", "futures-util"]
+stealth = ["wreq", "wreq-util", "futures-util", "webpki-root-certs"]
 
 [dependencies]
 obscura-ssrf = { workspace = true }
@@ -32,6 +32,11 @@ futures-util = { version = "0.3", optional = true }
 # newer, incompatible rc and broke `cargo build --features stealth` (issue #234).
 # Pin exact versions so the build always resolves to the API wreq_client.rs targets.
 wreq-util = { path = "../../vendor/wreq-util", version = "=3.0.0-rc.12", optional = true, features = ["emulation-compression"] }
+# The same root-certs crate wreq uses for its default store, named directly so
+# the stealth client can compose those roots with SSL_CERT_FILE/SSL_CERT_DIR
+# roots instead of replacing them. Already in the tree via wreq; the exact pin
+# matches the version the lockfile resolves for wreq.
+webpki-root-certs = { version = "=1.0.10", optional = true }
 
 [dev-dependencies]
 socket2 = "0.6"
