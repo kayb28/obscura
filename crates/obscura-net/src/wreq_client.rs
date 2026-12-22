@@ -300,15 +300,24 @@ impl StealthHttpClient {
         //    here would silently discard the Chrome fingerprint — the whole point of this client.
         //    `tls_cert_store` is a separate field on the config and composes with emulation.
         //
-        // 2. Opt-in only. Supplying a store REPLACES the webpki roots (see `set_cert_store` in
-        //    `tls/conn/ext.rs`), it does not add to them. Applying it unconditionally would break
-        //    every ordinary site whenever the bundle is incomplete. With neither variable set,
-        //    behaviour is byte-for-byte what it was before.
+        // 2. Opt-in only, and composed. Supplying a store REPLACES whatever wreq would have
+        //    used (see `set_cert_store` in `tls/conn/ext.rs`), so the store built here carries
+        //    the bundled webpki roots itself and `set_default_paths()` adds the configured
+        //    roots on top: SSL_CERT_FILE/SSL_CERT_DIR now add to the defaults, matching the
+        //    reqwest path, instead of replacing them with a possibly incomplete bundle.
+        //    BoringSSL silently ignores duplicate certificates when adding to a store, so a
+        //    full system bundle in SSL_CERT_FILE composes safely with the webpki roots.
+        //    With neither variable set, no store is supplied and behaviour is byte-for-byte
+        //    what it was before.
         if crate::client::custom_cert_store_requested(
             std::env::var_os("SSL_CERT_FILE").as_deref(),
             std::env::var_os("SSL_CERT_DIR").as_deref(),
         ) {
-            match wreq::tls::trust::CertStore::builder().set_default_paths().build() {
+            match wreq::tls::trust::CertStore::builder()
+                .add_der_certs(webpki_root_certs::TLS_SERVER_ROOT_CERTS)
+                .set_default_paths()
+                .build()
+            {
                 Ok(store) => builder = builder.tls_cert_store(store),
                 Err(error) => tracing::warn!(
                     %error,
