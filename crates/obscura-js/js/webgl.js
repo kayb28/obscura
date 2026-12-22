@@ -697,7 +697,7 @@ const __obscuraCreateWebGL = (() => {
       if (pname === 0x1f03) { error(s, INVALID_ENUM); return null; }
       const value = parameter(s, pname);
       if ([0x0b93, 0x0b98, 0x8ca4, 0x8ca5].includes(pname) && value !== null) return value >>> 0;
-      if (pname === 0x1f02 && typeof value === 'string') return 'WebGL 1.0 (Obscura; ' + value + ')';
+      if (pname === 0x1f02 && typeof value === 'string') return 'WebGL 1.0 (' + value + ')';
       if (pname === 0x8b8c && typeof value === 'string') return 'WebGL GLSL ES 1.0 (' + value + ')';
       return value;
     }
